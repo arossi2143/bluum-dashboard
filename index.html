@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bluum Team Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f7f5; color: #1a1a1a; padding: 24px 16px 80px; }
+  a { color: #049e40; text-decoration: none; }
+  .header { background: #183A25; color: white; border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .header .sub { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+  .header .updated { font-size: 11px; opacity: 0.6; align-self: flex-end; }
+  .summary-strip { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+  .summary-card { flex: 1; min-width: 110px; background: white; border-radius: 14px; padding: 16px 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-top: 3px solid #ccc; }
+  .summary-card .num { font-size: 30px; font-weight: 700; line-height: 1; }
+  .summary-card .label { font-size: 11px; color: #666; margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .summary-card.active   { border-top-color: #FFA500; }
+  .summary-card.active   .num { color: #FFA500; }
+  .summary-card.queued    .num { color: #888; }
+  .summary-card.waiting  .num { color: #2979FF; }
+  .summary-card.done     .num { color: #00C853; }
+  .summary-card.stuck    .num { color: #FF1744; }
+  .summary-card.total    .num { color: #183A25; }
+  .summary-card.total    { border-top-color: #183A25; }
+  .divider { height: 1px; background: #e0e0e0; margin: 28px 0; }
+  .section-title { font-size: 16px; font-weight: 700; color: #183A25; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .section-title .count { background: #e0e0e0; color: #555; font-size: 12px; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 9px; }
+  .item-card { background: white; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid #ccc; display: flex; flex-direction: column; gap: 6px; }
+  .item-card.cat-active   { border-left-color: #FFA500; }
+  .item-card.cat-done     { border-left-color: #00C853; }
+  .item-card.cat-queued   { border-left-color: #d0d0d0; }
+  .item-card.cat-waiting  { border-left-color: #2979FF; }
+  .item-card.cat-stuck    { border-left-color: #FF1744; }
+  .item-name { font-size: 13.5px; font-weight: 600; color: #1a1a1a; line-height: 1.35; }
+  .item-meta { font-size: 11px; color: #888; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .tag { background: #e8f5e9; color: #183A25; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; }
+  .empty-section { font-size: 13px; color: #aaa; font-style: italic; padding: 6px 0 12px; }
+  .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+  .board-mini { background: white; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .board-mini .bname { font-size: 12px; font-weight: 700; color: #183A25; margin-bottom: 8px; }
+  .board-mini .bstat { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+  .board-mini .bstat span:first-child { color: #888; }
+  .board-mini .bstat span:last-child { font-weight: 600; }
+  h3.board-breakdown { font-size: 15px; font-weight: 700; color: #183A25; margin: 28px 0 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Bluum Team Dashboard</h1>
+    <div class="sub">All Boards · 11 workspaces</div>
+  </div>
+  <div class="updated">Updated May 06, 2026</div>
+</div>
+
+<div class="summary-strip">
+  <div class="summary-card total">
+    <div class="num">206</div>
+    <div class="label">Total Items</div>
+  </div>
+  <div class="summary-card active">
+    <div class="num">31</div>
+    <div class="label">Active</div>
+  </div>
+  <div class="summary-card waiting">
+    <div class="num">4</div>
+    <div class="label">Waiting</div>
+  </div>
+  <div class="summary-card queued">
+    <div class="num">85</div>
+    <div class="label">To Do</div>
+  </div>
+  <div class="summary-card stuck">
+    <div class="num">0</div>
+    <div class="label">Stuck</div>
+  </div>
+  <div class="summary-card done">
+    <div class="num">86</div>
+    <div class="label">Done</div>
+  </div>
+</div>
+
+<h2 class="section-title" style="border-left:4px solid #FFA500;padding-left:10px">🟡 🟡 In Progress <span class="count">31</span></h2>
+<div class="item-grid"><div class="item-card cat-active">
+  <div class="item-name">Securly</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Select Partner Template</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">HP-Select</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Draft and compile ISTE stories</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">April</span>👤 Aussie M Ho📅 2026-04-23</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Markham grand opening</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">May</span>👤 Aussie M Ho📅 2026-05-21</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">ASUS</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Lenovo</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Copernicus</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Audio Enhancement</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Mooreco</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Verkada</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Strategic Partner Template</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Newline-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Epson-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Acer-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Legrand-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Boxlight-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">SMART-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">LG-Strategic</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Securly</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Select Partner Template</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">2026 Optimization Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">HP-Select</span>👤 Seth Brown</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Save the Date OFT template by state</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores, Olga Yuger</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">3 one-pager templates</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores, Jason Holschuh</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Badges</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Please add Spring 2027 BluumLIVE stops. and note Tucson's panel will be capped in Cvent at a capacity of 20</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Contracts signed</span>📅 2026-05-06</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Content Build</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">K12 Campaign</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">HubSpot Build and Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">K12 Campaign</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">K12 Campaign</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">K12 Campaign</span></div>
+</div><div class="item-card cat-active">
+  <div class="item-name">AV Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Requested Assets</span>👤 Francisco Manzo-Flores, Jason Holschuh📅 2026-03-11</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">One pager for Kat Gannon</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Started</span><span class="tag">Requested Assets</span>👤 Jessica Strandquest, Francisco Manzo-Flores📅 2026-04-23</div>
+</div><div class="item-card cat-active">
+  <div class="item-name">10 Brightsign Units for Battle Kits</div>
+  <div class="item-meta"><span class="status-dot" style="background:#FFA500"></span><span>Working on it</span><span class="tag">Internal</span>👤 Taylor Bradley📅 2026-04-28</div>
+</div></div>
+<h2 class="section-title" style="border-left:4px solid #2979FF;padding-left:10px">🔵 🔵 Waiting / Needs Approval <span class="count">4</span></h2>
+<div class="item-grid"><div class="item-card cat-waiting">
+  <div class="item-name">Shirt Design</div>
+  <div class="item-meta"><span class="status-dot" style="background:#2979FF"></span><span>Needs Approval</span><span class="tag">Asset production</span></div>
+</div><div class="item-card cat-waiting">
+  <div class="item-name">Branded Boxes</div>
+  <div class="item-meta"><span class="status-dot" style="background:#2979FF"></span><span>Needs approval</span><span class="tag">Requested Assets</span>👤 Francisco Manzo-Flores📅 2026-03-07</div>
+</div><div class="item-card cat-waiting">
+  <div class="item-name">NYC DOE Catalog</div>
+  <div class="item-meta"><span class="status-dot" style="background:#2979FF"></span><span>Needs approval</span><span class="tag">Requested Assets</span>👤 Alison Rossi, Francisco Manzo-Flores📅 2026-04-28</div>
+</div><div class="item-card cat-waiting">
+  <div class="item-name">Connect with Gradient Cyber</div>
+  <div class="item-meta"><span class="status-dot" style="background:#2979FF"></span><span>Needs approval</span><span class="tag">New Partners</span>👤 brian.kunec@bluum.com, Alison Rossi📅 2026-03-24</div>
+</div></div>
+<h2 class="section-title" style="border-left:4px solid #d0d0d0;padding-left:10px">⬜ ⬜ To Do <span class="count">85</span></h2>
+<div class="item-grid"><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">HP-Select</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Q2 Rally Cry email update</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To Do</span><span class="tag">April</span>👤 Aussie M Ho📅 2026-04-21</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Partner newsletter</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To Do</span><span class="tag">May</span>👤 Aussie M Ho📅 2026-05-08</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Employee newsletter</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To Do</span><span class="tag">May</span>👤 Aussie M Ho📅 2026-05-15</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Win wire newsletter</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To Do</span><span class="tag">May</span>👤 Aussie M Ho📅 2026-05-31</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">GoGuardian</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Google</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Lu</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">JBL Harman</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Microsoft</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Strategic Partner Template</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Newline-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Epson-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Acer-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Legrand-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">Boxlight-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">SMART-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">LG-Strategic</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">2026 Marketing Deliverables</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>Not started</span><span class="tag">HP-Select</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Campaign Overview and Goals</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Content Build</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">HubSpot Build and Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Campaign Overview and Goals</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Content Build</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">HubSpot Build and Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Connect with RVP</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Partner communications</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Add to CVENT</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Contract/RFP signed with hotel</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Kellie Noller</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Create show budget</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Set-up initial a call with team</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Logistics</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Kellie Noller, Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Internal Communications (Bluum & Partners)</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Marketing & Promotion (external)</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Olga Yuger, Jessica Strandquest, Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Get lead list</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Post show panel</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Finalize budget</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Gather POP</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Enter POP in Excel sheet (due by 15th of following month)</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Schedule debrief with internal team</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Melissa Pierce</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">3-month ROI report</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">6-month ROI report</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Stop and date (keep as template)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Email signature banner by state</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores, Jason Holschuh</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">General trifold brochure</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">BluumLIVE Partner Space Specific One-Pager</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Bluum Spaces Digital Graphic</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tablecloths</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Onsite Signage</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Asset production</span>👤 Francisco Manzo-Flores</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">ACSA (May 8-10)</span>👤 Taylor Bradley📅 2026-04-24</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send raffle prize</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">ACSA (May 8-10)</span>👤 Taylor Bradley📅 2026-04-24</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Return battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">ACSA (May 8-10)</span>👤 Taylor Bradley📅 2026-05-10</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Regional 1 Tech Conference (May 12-14)</span>👤 Taylor Bradley📅 2026-05-01</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Return battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Regional 1 Tech Conference (May 12-14)</span>👤 Taylor Bradley📅 2026-05-14</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send swag and catalogs</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">CITEA (June 14-16)</span>👤 Melissa Pierce📅 2026-05-15</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send BodyViz</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">CTE (June 17-18)</span>👤 Taylor Bradley📅 2026-06-08</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">IETL CTO Summit (June 18)</span>👤 Taylor Bradley📅 2026-06-05</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Swag</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">IETL CTO Summit (June 18)</span>👤 Melissa Pierce📅 2026-06-05</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Return battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">IETL CTO Summit (June 18)</span>👤 Taylor Bradley📅 2026-06-19</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Kentucky CTE (July 20-23)</span>👤 Taylor Bradley📅 2026-07-08</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send Swag</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Kentucky CTE (July 20-23)</span>👤 Melissa Pierce📅 2026-07-08</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Return battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Kentucky CTE (July 20-23)</span>👤 Taylor Bradley📅 2026-07-24</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Order swag</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">WCTC (July 30)</span>👤 Melissa Pierce📅 2026-07-03</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Swag, Catalogs, CPC banner ready</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">WCTC (July 30)</span>👤 Melissa Pierce📅 2026-07-17</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Template (Duplicate)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Send Swag</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Template (Duplicate)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Return battle kit</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Template (Duplicate)</span>👤 Taylor Bradley</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Cell Phone Ban Campaign Buildout</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Cell Phone Ban Campaign Buildout</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Misc Tasks</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Cell Phone Ban Campaign Buildout</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Campaign Overview and Goals</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Security Campaign</span>👤 Jessica Strandquest</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Content Build</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Security Campaign</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">HubSpot Build and Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Security Campaign</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Security Campaign</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Security Campaign</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Campaign Overview and Goals</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Content Build</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">HubSpot Build and Assets</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Launches</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Tracking and Reporting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Campaign name (leave as template and duplicate)</span></div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Change Bluum's St. Paul address on Google</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Requested Assets</span>👤 Olga Yuger📅 2026-05-04</div>
+</div><div class="item-card cat-queued">
+  <div class="item-name">Integration Process Changes</div>
+  <div class="item-meta"><span class="status-dot" style="background:#d0d0d0"></span><span>To do</span><span class="tag">Internal Assets</span>📅 2026-04-05</div>
+</div></div>
+<h2 class="section-title" style="border-left:4px solid #00C853;padding-left:10px">✅ ✅ Completed <span class="count">30</span></h2>
+<div class="item-grid"><div class="item-card cat-done">
+  <div class="item-name">Start editing Pain the Town Green podcasts</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-05</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft CRN CEO outlook for John</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-05</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Submit CRN CEO outlook for approval</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-07</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">SLT meeting</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-08</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">SKO hype email</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-08</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Post Bill McCoys Podcast</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-09</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Submit CEO outlook to CRN</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-09</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Tech and Learning awards application</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-10</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft SKO KBYG</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-12</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Post Aaron's podcast</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-12</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Post Melissa A's podcast</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-14</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">January town hall</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-15</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Submit Women of the channel awards application</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-23</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft Mindy's Promotion Email</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-28</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Employee newsletter - January</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-30</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Partner newsletter - January</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-02-02</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Win wire newsletter - January</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">January</span>👤 Aussie M Ho📅 2026-01-30</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Send Mindy's promo email</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-02</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft Bluum credit policy</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-06</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Start OKR alignment deck for feb 13</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-13</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Lunar New Year lightbulb</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-17</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Ramadan lightbulb</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-18</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Device lifecycle OKR updates</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-19</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Employee newsletter - February</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-24</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft Markham address change</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-26</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Partner newsletter - February</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-26</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Draft talking points for John's employee appreciation day video</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-27</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Reach out to IWD speakers re: participation</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-27</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Win wire newsletter - February</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">February</span>👤 Aussie M Ho📅 2026-02-27</div>
+</div><div class="item-card cat-done">
+  <div class="item-name">Send markham address change</div>
+  <div class="item-meta"><span class="status-dot" style="background:#00C853"></span><span>Done</span><span class="tag">March</span>👤 Aussie M Ho📅 2026-03-02</div>
+</div></div><div class="empty-section" style="margin-top:-8px">+ 56 more completed items (showing most recent 30)</div><h3 class="board-breakdown">📋 Board Breakdown</h3><div class="board-grid"><div class="board-mini">
+  <div class="bname">Select</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">2</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">1</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">0</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">3</span></div>
+</div><div class="board-mini">
+  <div class="bname">Aussie's Daily Tasks</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">2</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">4</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">58</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">64</span></div>
+</div><div class="board-mini">
+  <div class="bname">Strategic</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">16</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">14</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">0</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">30</span></div>
+</div><div class="board-mini">
+  <div class="bname">Q4 2026</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">0</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">5</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">0</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">5</span></div>
+</div><div class="board-mini">
+  <div class="bname">Q3 2026</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">0</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">5</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">0</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">5</span></div>
+</div><div class="board-mini">
+  <div class="bname">2026 Fall BluumLIVE</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">4</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">1</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">23</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">17</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">45</span></div>
+</div><div class="board-mini">
+  <div class="bname">2026 Sales-Run Tradeshows</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">0</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">18</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">3</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">21</span></div>
+</div><div class="board-mini">
+  <div class="bname">Q2 2026</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">4</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">13</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">4</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">21</span></div>
+</div><div class="board-mini">
+  <div class="bname">2026 Ad Hoc Marketing</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">2</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">3</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">2</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">4</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">11</span></div>
+</div><div class="board-mini">
+  <div class="bname">General Requests</div>
+  <div class="bstat"><span>Active</span><span style="color:#FFA500">1</span></div>
+  <div class="bstat"><span>Waiting</span><span style="color:#2979FF">0</span></div>
+  <div class="bstat"><span>To Do</span><span style="color:#888">0</span></div>
+  <div class="bstat"><span>Stuck</span><span style="color:#FF1744">0</span></div>
+  <div class="bstat"><span>Done</span><span style="color:#00C853">0</span></div>
+  <div class="bstat" style="border-top:1px solid #eee;padding-top:4px;margin-top:2px"><span>Total</span><span style="color:#183A25">1</span></div>
+</div></div></body></html>
